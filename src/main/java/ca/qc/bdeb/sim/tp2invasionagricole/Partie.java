@@ -7,6 +7,10 @@ import javafx.scene.text.Font;
 
 import java.util.List;
 
+/**
+ * Orchestrateur de la progression de partie:
+ * niveaux, transitions visuelles, HUD et compteurs de captures.
+ */
 public class Partie {
     private int niveauActuel = 1; // Numéro du niveau
     private long tempsDebutTransition = 0; // Temps au début de la transition
@@ -34,6 +38,7 @@ public class Partie {
      * Vérifie si le niveau est terminé et gère la transition vers le niveau suivant.
      */
     public void verifierFinNiveau(GraphicsContext gc) {
+        // Le niveau est termine quand toutes les vaches ont ete recuperees.
         if (vaches.isEmpty() && !enTransition) {
             afficherMessageFinNiveau(gc);
             tempsDebutTransition = System.nanoTime();
@@ -62,6 +67,7 @@ public class Partie {
         double deltaTemps = (tempsActuel - tempsDebutTransition) / 1_000_000_000.0;
 
         if (deltaTemps <= DUREE_FONDU) {
+            // Fondu progressif vers noir pendant l'affichage du message de fin de niveau.
             double progression = deltaTemps / DUREE_FONDU; // Progression entre 0 et 1
             gc.setFill(Color.color(0, 0, 0, progression));
             gc.fillRect(0, 0, Main.LARGEUR, Main.HAUTEUR);
@@ -78,6 +84,7 @@ public class Partie {
      * Réinitialise le niveau avec de nouvelles vaches et humains.
      */
     public void reinitialiserNiveau() {
+        // Nouveau niveau = remise a zero de l'etat du vaisseau + regeneration des entites.
         vaisseau.reinitialiser();
 
         vaisseau.setX((Main.LARGEUR - vaisseau.getLargeur()) / 2); // Centrer horizontalement
@@ -87,7 +94,7 @@ public class Partie {
         vaches.clear();
         humains.clear();
 
-        // Calculer le nombre de vaches et d'humains pour ce niveau
+        // Progression de difficulte lineaire par niveau.
         int nbVaches = 5 + 2 * niveauActuel;
         int nbHumains = 3 + 3 * (niveauActuel - 1);
 
@@ -110,6 +117,7 @@ public class Partie {
      * Dessine les éléments d'information (vaches capturées, vies, mini-carte).
      */
     public void dessiner(GraphicsContext gc) {
+        // HUD en haut a gauche: captures, vies puis mini-carte.
         double positionX = Main.LARGEUR - 650;
         double positionY = 8;
 
@@ -138,6 +146,7 @@ public class Partie {
     public void humainCapture() {
         humainsCaptures++;
 
+        // Recompense: 1 vie tous les 2 humains captures (max 4 vies).
         if (humainsCaptures % 2 == 0 && vaisseau.getVies() < 4) {
             vaisseau.ajouterVie();
         }

@@ -3,6 +3,10 @@ package ca.qc.bdeb.sim.tp2invasionagricole;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 
+/**
+ * Rayon tracteur du vaisseau.
+ * Sa hauteur augmente tant qu'il est actif et que la batterie peut etre consommee.
+ */
 public class Rayon {
     private double x, y; // Position du haut du rayon
     private double largeur, hauteur; // Taille du rayon
@@ -22,11 +26,13 @@ public class Rayon {
             actif = true;
             hauteur += vitesseExtension * deltaTime; // Augmenter la hauteur
         } else {
+            // La batterie vide force la coupure immediate du rayon.
             desactiver(); // Désactiver le rayon si la batterie est vide
         }
     }
 
     public void desactiver() {
+        // A la relache de SPACE, on remet la hauteur a 0 pour eviter un rayon "memorise".
         actif = false;
         hauteur = 0;
     }

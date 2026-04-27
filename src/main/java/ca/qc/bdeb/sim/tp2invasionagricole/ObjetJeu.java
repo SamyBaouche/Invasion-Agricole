@@ -2,6 +2,9 @@ package ca.qc.bdeb.sim.tp2invasionagricole;
 
 import javafx.scene.canvas.GraphicsContext;
 
+/**
+ * Classe de base des entites du jeu (position, taille, rendu).
+ */
 public abstract class ObjetJeu {
     protected double x, y; // Position
     protected double largeur, hauteur; // Taille

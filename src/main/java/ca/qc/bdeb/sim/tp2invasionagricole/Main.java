@@ -21,6 +21,10 @@ import javafx.stage.Stage;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Point d'entree JavaFX du jeu.
+ * Gere les scenes (accueil, infos, jeu), la boucle de jeu et les raccourcis clavier.
+ */
 public class Main extends Application {
     public static final double LARGEUR = 900, HAUTEUR = 520;
 
@@ -58,6 +62,7 @@ public class Main extends Application {
     }
 
     private Scene sceneAccueil() {
+        // Ecran d'accueil statique: fond + image d'intro + boutons.
         var canvas = new Canvas(LARGEUR, HAUTEUR);
         GraphicsContext gc = canvas.getGraphicsContext2D();
         gc.setFill(Color.web("#1A1A1A"));
@@ -97,6 +102,7 @@ public class Main extends Application {
     }
 
     private Scene sceneInfos() {
+        // Ecran d'informations avec credits, description et retour au menu.
         var canvas = new Canvas(LARGEUR, HAUTEUR);
         GraphicsContext gc = canvas.getGraphicsContext2D();
         gc.setFill(Color.web("#1A1A1A"));
@@ -163,6 +169,7 @@ public class Main extends Application {
     }
 
     private Scene sceneJeu() {
+        // Initialisation complete d'une partie jouable.
         var root = new Pane();
         var canvas = new Canvas(LARGEUR, HAUTEUR);
         decor = new Decor();
@@ -188,6 +195,7 @@ public class Main extends Application {
                     return;
                 }
 
+                // Delta en secondes pour des mouvements independants du FPS.
                 double deltaTime = (maintenant - dernierTemps) * 1e-9;
 
                 mettreAJour(deltaTime);
@@ -211,6 +219,7 @@ public class Main extends Application {
     private Scene getScene(Pane root, AnimationTimer timer) {
         Scene sceneJeu = new Scene(root, LARGEUR, HAUTEUR);
 
+        // Les touches de deplacement sont memorisees dans Input pour un controle continu.
         sceneJeu.setOnKeyPressed(e -> {
             if (e.getCode() == KeyCode.ESCAPE) {
                 timer.stop();
@@ -250,11 +259,11 @@ public class Main extends Application {
     }
 
     private void mettreAJour(double deltaTime) {
-        // Mettre à jour le vaisseau et la caméra
+        // 1) Mise a jour du joueur et du suivi camera.
         vaisseau.mettreAJour(deltaTime);
         camera.mettreAJour(vaisseau.getX());
 
-        // Mettre à jour le rayon
+        // 2) Gestion du rayon (consommation batterie quand actif, recharge sinon).
         if (rayon.estActif()) {
             rayon.activer(deltaTime);
         } else {
@@ -262,7 +271,7 @@ public class Main extends Application {
         }
         rayon.positionner(vaisseau.getX(), vaisseau.getPositionBasOval());
 
-        // Mettre à jour les vaches
+        // 3) Mise a jour des vaches + validation des captures par collision avec le vaisseau.
         for (int i = 0; i < vaches.size(); i++) {
             Vache vache = vaches.get(i);
             vache.mettreAJour(deltaTime, rayon.estActif(), rayon.getX(), rayon.getY(), rayon.getLargeur(), rayon.getHauteur());
@@ -274,6 +283,7 @@ public class Main extends Application {
             }
         }
 
+        // 4) Mise a jour des humains + capture eventuelle par le vaisseau.
         for (int i = 0; i < partie.getHumains().size(); i++) {
             Humain humain = partie.getHumains().get(i);
             humain.mettreAJour(deltaTime, rayon.estActif(), rayon.getX(), rayon.getY(), rayon.getLargeur(), rayon.getHauteur(), vaisseau,camera);
@@ -287,6 +297,7 @@ public class Main extends Application {
             }
         }
 
+        // 5) Verification des collisions projectiles -> vaisseau.
         for (Humain humain : partie.getHumains()) {
             humain.mettreAJour(deltaTime, rayon.estActif(), rayon.getX(), rayon.getY(), rayon.getLargeur(), rayon.getHauteur(), vaisseau,camera);
 
@@ -302,6 +313,7 @@ public class Main extends Application {
     }
 
     private void dessiner(GraphicsContext gc) {
+        // Ordre de rendu: decor -> gameplay -> HUD/debug.
         gc.clearRect(0, 0, LARGEUR, HAUTEUR);
         // Dessiner le décor
         decor.dessiner(gc, camera);

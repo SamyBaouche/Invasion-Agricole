@@ -4,6 +4,9 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.input.KeyCode;
 import javafx.scene.paint.Color;
 
+/**
+ * Superposition visuelle de debug (repères camera/zone de jeu).
+ */
 public class
 Debogage {
     protected static boolean modeDebug = false; // Mode débogage
@@ -53,11 +56,11 @@ Debogage {
         gc.setStroke(Color.GRAY);
         gc.setLineWidth(3);
 
-        // Ligne horizontale à 60% de la hauteur de l'écran
+        // Repere vertical du plafond de deplacement du vaisseau.
         double ligneHorizontaleY = Main.HAUTEUR * 0.6;
         gc.strokeLine(0, ligneHorizontaleY, Main.LARGEUR, ligneHorizontaleY);
 
-        // Ligne verticale à 30% et 70% de la largeur de l'écran
+        // Fenetre de suivi de la camera (meme logique que Camera.mettreAJour()).
         double ligneVerticaleGaucheX = Main.LARGEUR * 0.3;
         double ligneVerticaleDroiteX = Main.LARGEUR * 0.7;
 

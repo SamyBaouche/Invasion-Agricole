@@ -8,6 +8,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Entite hostile au sol: peut etre capturee par le rayon et lance periodiquement des projectiles.
+ */
 public class Humain extends ObjetJeu {
     private final Image image;
     private double tempsDepuisDernierProjectile; // Temps écoulé depuis le dernier lancement
@@ -56,6 +59,7 @@ public class Humain extends ObjetJeu {
     }
 
     public void mettreAJour(double deltaTime, boolean rayonActif, double rayonX, double rayonY, double rayonLargeur, double rayonHauteur, Vaisseau vaisseau, Camera camera) {
+        // Etat 1: humain capture en train de monter dans le rayon.
         if (capturee && enMontee) {
             // Si capturé et en montée
             if (rayonActif && estDansLeRayon(rayonX, rayonY, rayonLargeur, rayonHauteur)) {
@@ -67,7 +71,7 @@ public class Humain extends ObjetJeu {
         }
 
         if (!enMontee) {
-            // Appliquer la gravité si non en montée
+            // Etat 2: chute/au sol avec gravite, jusqu'a revenir au plancher.
             vitesseY += Vache.GRAVITE * deltaTime; // Même gravité que la vache
             y += vitesseY * deltaTime;
 
@@ -79,7 +83,7 @@ public class Humain extends ObjetJeu {
             }
         }
 
-        // Vérifier si le rayon capte l'humain
+        // Transition vers l'etat capture si le rayon recoupe la hitbox.
         if (rayonActif && estDansLeRayon(rayonX, rayonY, rayonLargeur, rayonHauteur)) {
             capturee = true; // Marquer comme capturé
             enMontee = true; // Commence la montée
@@ -110,7 +114,7 @@ public class Humain extends ObjetJeu {
         // Mettre à jour le temps écoulé
         tempsDepuisDernierProjectile += deltaTime / 2 ;
 
-        // Vérifier si l'humain est visible à l'écran et si le délai est respecté
+        // Les tirs ne sont emis que quand l'humain est visible a l'ecran.
         double ecranX = camera.calculerEcranX(x);
 
         if (ecranX + largeur > 0 && ecranX < Main.LARGEUR) {
@@ -141,7 +145,7 @@ public class Humain extends ObjetJeu {
                 new Aimant(x + largeur / 2, y + hauteur / 2, vaisseau)
         };
 
-        // Choisir un projectile au hasard
+        // Choix aleatoire pour varier la pression sur le joueur.
         Projectile projectile = projectiles[rand.nextInt(projectiles.length)];
 
         // Ajouter le projectile à la liste

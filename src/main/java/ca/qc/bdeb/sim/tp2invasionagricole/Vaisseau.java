@@ -6,6 +6,9 @@ import javafx.scene.image.Image;
 import javafx.scene.paint.Color;
 import javafx.scene.input.KeyCode;
 
+/**
+ * Joueur principal: deplacement inertiel, gestion des vies et sequence de chute en fin de partie.
+ */
 public class Vaisseau extends ObjetJeu {
     private double vx, vy; // Vitesse actuelle
     private double ax, ay; // Accélération appliquée
@@ -58,18 +61,16 @@ public class Vaisseau extends ObjetJeu {
                 ax = left ? -accelValue : (right ? accelValue : 0);
                 ay = up ? -accelValue : (down ? accelValue : 0);
 
-                // Calculer la vitesse
+                // Integration simple: v = v + a * dt
                 vx += ax * deltaTime;
                 vy += ay * deltaTime;
 
-                // Appliquer le freinage
-                // Freinage
+                // Freinage passif quand aucune acceleration n'est appliquee sur un axe.
                 double freinage = 500;
                 if (ax == 0) vx -= Math.signum(vx) * freinage * deltaTime;
                 if (ay == 0) vy -= Math.signum(vy) * freinage * deltaTime;
 
-                // Limiter la vitesse
-                // Vitesse maximale
+                // Clamp de vitesse pour garder un controle jouable.
                 double maxVitesse = 600;
                 vx = Math.max(-maxVitesse, Math.min(maxVitesse, vx));
                 vy = Math.max(-maxVitesse, Math.min(maxVitesse, vy));
@@ -82,18 +83,18 @@ public class Vaisseau extends ObjetJeu {
                 x += vx * deltaTime;
                 y += vy * deltaTime;
 
-                // Limiter le vaisseau dans le décor
+                // Contrainte de zone de jeu: horizontalement tout le niveau, verticalement 60% haut de l'ecran.
                 x = Math.max(0, Math.min(Decor.LARGEUR_NIVEAU - largeur, x));
                 y = Math.max(MARGE_HAUT, Math.min(Main.HAUTEUR * 0.6 - hauteurVitre - 41, y));
 
                 // Synchroniser avec la caméra
                 camera.mettreAJour(x);
             } else {
-                // Activer la chute
+                // Quand les vies atteignent 0, la sequence de chute prend la releve.
                 declencherChute();
             }
         } else {
-            // Chute libre sans limites
+            // Chute libre sans limites de controle pour la transition de fin de partie.
             x += vx * deltaTime;
             y += vy * deltaTime;
 
@@ -161,6 +162,7 @@ public class Vaisseau extends ObjetJeu {
     }
 
     public void perdreVie() {
+        // Le mode invincible neutralise toutes les pertes de vie (debug/triche).
         if (!modeInvincible) { // Vérifie si le mode invincible est désactivé
             if (vies > 0) {
                 vies--;
@@ -172,6 +174,7 @@ public class Vaisseau extends ObjetJeu {
     }
 
     public void declencherChute() {
+        // On force une diagonale aleatoire pour rendre la chute visuellement dynamique.
         enChute = true;
         vx = Math.random() < 0.5 ? -100 : 100; // Chute diagonale aléatoire (gauche ou droite)
         vy = 100; // Vitesse de chute constante en Y

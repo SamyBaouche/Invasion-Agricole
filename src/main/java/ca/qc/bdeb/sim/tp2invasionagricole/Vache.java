@@ -4,6 +4,9 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 import javafx.scene.paint.Color;
 
+/**
+ * Entite objectif du jeu: marche au sol, peut etre aspiree par le rayon puis capturee par le vaisseau.
+ */
 public class Vache extends ObjetJeu {
     protected static final double VITESSE_MONTEE = 100; // px/s pour la montée
     protected static final double GRAVITE = 1000;       // px/s² pour la chute
@@ -44,6 +47,7 @@ public class Vache extends ObjetJeu {
         }
     }
     public void mettreAJour(double deltaTime, boolean rayonActif, double rayonX, double rayonY, double rayonLargeur, double rayonHauteur) {
+        // Phase de montee tant que la vache reste dans le rayon actif.
         if (capturee && enMontee) {
             if (rayonActif && estDansLeRayon(rayonX, rayonY, rayonLargeur, rayonHauteur)) {
                 vitesseY = -VITESSE_MONTEE;
@@ -54,6 +58,7 @@ public class Vache extends ObjetJeu {
         }
 
         if (!enMontee) {
+            // Gravite appliquee en permanence hors phase de montee.
             vitesseY += GRAVITE * deltaTime;
             y += vitesseY * deltaTime;
 
@@ -65,6 +70,7 @@ public class Vache extends ObjetJeu {
         }
 
         if (!capturee) {
+            // Deplacement horizontal autonome avec rebond sur les bords du niveau.
             x += directionDroite ? vitesseX * deltaTime : -vitesseX * deltaTime;
 
             if (x + largeur >= Decor.LARGEUR_NIVEAU || x <= 0) {
@@ -72,6 +78,7 @@ public class Vache extends ObjetJeu {
             }
 
             if (rayonActif && estDansLeRayon(rayonX, rayonY, rayonLargeur, rayonHauteur)) {
+                // Passage en mode capture: on stoppe la vitesse verticale avant aspiration.
                 capturee = true;
                 enMontee = true;
                 vitesseY = 0;

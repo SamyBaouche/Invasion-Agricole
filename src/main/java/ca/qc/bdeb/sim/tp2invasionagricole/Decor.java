@@ -8,6 +8,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Decor du niveau: ciel/sol, etoiles et objets de fond repetes sur toute la largeur du monde.
+ */
 public class Decor {
     protected static final double LARGEUR_NIVEAU = Main.LARGEUR * 4; // Largeur totale du niveau
     private static final double HAUTEUR_SOL = Main.HAUTEUR * 0.10; // Hauteur du sol
@@ -40,6 +43,7 @@ public class Decor {
         Random rand = new Random();
         objetsFond.clear();
 
+        // Espacement semi-aleatoire pour casser la repetitivite visuelle.
         double espacement = 500 + rand.nextDouble() * 300;
 
         double x = 0;

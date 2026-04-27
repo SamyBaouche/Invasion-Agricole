@@ -4,6 +4,10 @@ import javafx.scene.input.KeyCode;
 
 import java.util.HashMap;
 
+/**
+ * Registre global des touches enfoncees.
+ * Permet une lecture continue des controles dans la boucle de jeu.
+ */
 public class Input {
 
     private static HashMap<KeyCode, Boolean> touches = new HashMap<>();
